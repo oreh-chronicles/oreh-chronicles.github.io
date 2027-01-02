@@ -21281,14 +21281,19 @@ const BT_NUM = ["", "I", "II", "III"];
  */
 const ITEM_RARITIES = ["N", "R", "SR", "SSR", "UR", "LR"];
 const ITEM_PCT = { N: 3, R: 5, SR: 8, SSR: 12, UR: 17, LR: 24 };
-const ITEM_METAL = { N: "Iron", R: "Bronze", SR: "Silver", SSR: "Golden", UR: "Astral", LR: "Prism" };
+/** Round 217: a piece is called what its picture shows, one name for each stat in each rarity, then its I or II, never alone on a line (the user: «perfetti cosi»). */
+const GEAR217 = {
+  atk: { N: "Iron Sword", R: "Knight's Sword", SR: "Frost Spear", SSR: "Crimson Blade", UR: "Moon Scythe", LR: "Sunforged Blade" },
+  def: { N: "Wooden Shield", R: "Star Shield", SR: "Glacier Plate", SSR: "Winged Aegis", UR: "Moonlit Aegis", LR: "Bloodstone Shield" },
+  hp: { N: "Emerald Pendant", R: "Silver Globe", SR: "Ice Lantern", SSR: "Emerald Monument", UR: "Sunwing Charm", LR: "Heart of Jade" },
+};
 const ITEM_SLOTS = [
-  { id: "hp1", stat: "hp", n: "I", type: "Locket" }, { id: "hp2", stat: "hp", n: "II", type: "Mantle" },
-  { id: "atk1", stat: "atk", n: "I", type: "Ring" }, { id: "atk2", stat: "atk", n: "II", type: "Gauntlet" },
-  { id: "def1", stat: "def", n: "I", type: "Bracer" }, { id: "def2", stat: "def", n: "II", type: "Ward" },
+  { id: "hp1", stat: "hp", n: "I", type: "Charm" }, { id: "hp2", stat: "hp", n: "II", type: "Charm" },
+  { id: "atk1", stat: "atk", n: "I", type: "Weapon" }, { id: "atk2", stat: "atk", n: "II", type: "Weapon" },
+  { id: "def1", stat: "def", n: "I", type: "Armour" }, { id: "def2", stat: "def", n: "II", type: "Armour" },
 ];
 const ITEM_STAT = { hp: { label: "HP", c: "var(--attr-hp)" }, atk: { label: "ATK", c: "var(--attr-strength)" }, def: { label: "DEF", c: "var(--attr-speed)" } };
-const ITEMS = ITEM_SLOTS.flatMap((s) => ITEM_RARITIES.map((r) => ({ id: `${s.id}-${r}`, slot: s.id, stat: s.stat, n: s.n, type: s.type, rarity: r, name: `${ITEM_METAL[r]} ${s.type}`, pct: ITEM_PCT[r] })));
+const ITEMS = ITEM_SLOTS.flatMap((s) => ITEM_RARITIES.map((r) => ({ id: `${s.id}-${r}`, slot: s.id, stat: s.stat, n: s.n, type: s.type, rarity: r, name: `${GEAR217[s.stat][r]}\u00a0${s.n}`, pct: ITEM_PCT[r] })));
 /**
  * Round 30: a piece from N to SSR rolls its % when it drops, within its rarity's range, each step up 40% less likely than
  * the one under it. A rolled piece is kept as "<slot>-<rarity>@<pct>". UR and LR keep their fixed %, and so do the pieces
@@ -21324,15 +21329,15 @@ const slotItems = (slot, kind = false) => (isAdmin() ? [...SPECIAL_ITEMS, ...STO
   .filter((it) => it && (!kind || it.slot === slot)).sort((a, b) => b.pct - a.pct || ITEM_RARITIES.indexOf(b.rarity) - ITEM_RARITIES.indexOf(a.rarity) || (b.temper ?? 0) - (a.temper ?? 0));
 /** Round 28: the Specials, sold only in the shop, one of each a week. They never drop from chests or enemies. */
 const SPECIAL_ITEMS = [
-  { id: "sp-ember", slot: "atk1", stat: "atk", n: "I", type: "Ring", rarity: "SR", name: "Ember Signet", pct: 8, special: "ember", price: 1200, fx: "15% of her hits set a Burn" },
-  { id: "sp-tide", slot: "hp1", stat: "hp", n: "I", type: "Locket", rarity: "SR", name: "Tidewater Locket", pct: 8, special: "tide", price: 1200, fx: "she heals 5% of her max HP every round" },
-  { id: "sp-thorn", slot: "def1", stat: "def", n: "I", type: "Bracer", rarity: "SSR", name: "Thorn Bracer", pct: 12, special: "thorn", price: 3000, fx: "she sends back 4% of the damage she takes" },
-  { id: "sp-phoenix", slot: "hp2", stat: "hp", n: "II", type: "Mantle", rarity: "SSR", name: "Phoenix Mantle", pct: 12, special: "phoenix", price: 3000, fx: "once a battle, a KO leaves her at 1 HP" },
+  { id: "sp-ember", slot: "atk1", stat: "atk", n: "I", type: "Weapon", rarity: "SR", name: "Ember Signet", pct: 8, special: "ember", price: 1200, fx: "15% of her hits set a Burn" },
+  { id: "sp-tide", slot: "hp1", stat: "hp", n: "I", type: "Charm", rarity: "SR", name: "Tidewater Locket", pct: 8, special: "tide", price: 1200, fx: "she heals 5% of her max HP every round" },
+  { id: "sp-thorn", slot: "def1", stat: "def", n: "I", type: "Armour", rarity: "SSR", name: "Thorn Bracer", pct: 12, special: "thorn", price: 3000, fx: "she sends back 4% of the damage she takes" },
+  { id: "sp-phoenix", slot: "hp2", stat: "hp", n: "II", type: "Charm", rarity: "SSR", name: "Phoenix Mantle", pct: 12, special: "phoenix", price: 3000, fx: "once a battle, a KO leaves her at 1 HP" },
 ];
 for (const it of SPECIAL_ITEMS) ITEM_BY_ID[it.id] = it;
 /** Round 76: pieces the story gives, once: they carry their own tempering (`temper`), whatever the slot has. */
 const STORY_ITEMS76 = [
-  { id: "st-horde", slot: "hp2", stat: "hp", n: "II", type: "Mantle", rarity: "SSR", name: "Horde King's Mantle", pct: 15, temper: 5, story: true, fx: "from the Horde King's own chest, tempered to the top" },
+  { id: "st-horde", slot: "hp2", stat: "hp", n: "II", type: "Charm", rarity: "SSR", name: "Horde King's Mantle", pct: 15, temper: 5, story: true, fx: "from the Horde King's own chest, tempered to the top" },
 ];
 for (const it of STORY_ITEMS76) ITEM_BY_ID[it.id] = it;
 const ITEM_ADMIN = 999;
@@ -26704,7 +26709,7 @@ const pieceSay104 = (g = {}) => {
   const k = keys[0], c = chestKey104(k);
   if (c) {
     const r = ITEM_ROLL[c.r] ? `+${ITEM_ROLL[c.r].join("–")}%` : `+${ITEM_PCT[c.r]}%`;
-    return `One ${c.r} piece · ${c.s === "any" ? "any slot" : `${ITEM_STAT[c.s].label}: ${ITEM_SLOTS.filter((x) => x.stat === c.s).map((x) => x.type).join(" or ")}`} · ${r}`;
+    return `One ${c.r} piece · ${c.s === "any" ? "any slot" : `${ITEM_STAT[c.s].label}: ${ITEM_SLOTS.find((x) => x.stat === c.s).type}`} · ${r}`;
   }
   const it = ITEM_BY_ID[k];
   if (!it) return null;
@@ -45023,7 +45028,7 @@ const GOLD_SHOP = (() => {
       <div class="sh9-tabs" role="tablist"><button type="button" role="tab" data-sh-tab="chests" aria-selected="${tab === "chests"}">Chests</button><button type="button" role="tab" data-sh-tab="her" aria-selected="${tab === "her"}">For ${who ? heroineById(who).name : "a hero"}</button></div>`;
     const paintChests = () => {
       pickWho();
-      const stats = ["hp", "atk", "def"], pieces = ITEM_SLOTS.filter((s) => s.stat === stat).map((s) => s.type).join(" or ");
+      const stats = ["hp", "atk", "def"], pieces = ITEM_SLOTS.find((s) => s.stat === stat).type;
       box.innerHTML = `${head("Shop")}
         <p class="sh8-lede">Gold comes from <b>chests</b> in the story and from the <b>copies that burn</b> in the pulls. Only gold here.</p>
         <div class="sh8-chips sh9-stats" role="group" aria-label="The kind of piece">${stats.map((k) => `<button type="button" data-sh-stat="${k}" aria-pressed="${k === stat}" style="--sc:${ITEM_STAT[k].c}">${ITEM_STAT[k].label}</button>`).join("")}</div>
@@ -45164,7 +45169,7 @@ const GOLD_SHOP = (() => {
     };
     const chestWare64 = (c) => { const odds = chestOdds(c);
       return `<article class="sh64-ware is-chest sh9-chest" data-chest-row="${c.id}"><div class="sh64-ware-vis">${sealHTML(c, stat)}</div><b>${c.name}</b>
-        <small>One ${ITEM_STAT[stat].label} piece · ${ITEM_SLOTS.filter((s) => s.stat === stat).map((s) => s.type).join(" or ")}</small>
+        <small>One ${ITEM_STAT[stat].label} piece · ${ITEM_SLOTS.find((s) => s.stat === stat).type}</small>
         <span class="sh9-odds">${Object.entries(odds).map(([r, w]) => `<span><span class="tier-${RARITY_LEVEL[r]}"><span class="tier-text">${lrTxt(r)}</span></span>${w}%</span>`).join("")}</span>
         ${buy64(`data-sh-chest="${c.id}"`, c.price, "open")}</article>`; };
     const paint64 = () => {
@@ -51151,7 +51156,7 @@ const codeOptions86 = () => {
   const opt = (id, t) => `<option value="${esc(id)}">${esc(t)}</option>`;
   return `<optgroup label="Materiali">${Object.entries(CODE_ITEMS86).map(([k, t]) => opt(k, t)).join("")}</optgroup>
     <optgroup label="Speciali">${[...SPECIAL_ITEMS, ...STORY_ITEMS76].map((it) => opt(it.id, `${it.name} (${it.rarity})`)).join("")}</optgroup>
-    <optgroup label="Equipaggiamento">${ITEMS.map((it) => opt(it.id, `${it.name} ${it.n} · ${it.stat.toUpperCase()} · ${it.rarity}`)).join("")}</optgroup>`;
+    <optgroup label="Equipaggiamento">${ITEMS.map((it) => opt(it.id, `${it.name} · ${it.stat.toUpperCase()} · ${it.rarity}`)).join("")}</optgroup>`;
 };
 const codeItemName86 = (k) => CODE_ITEMS86[k] ?? chestSay104(k) ?? ITEM_BY_ID[k]?.name ?? k;
 /** Cosa dà un codice, in una riga. */
@@ -52725,7 +52730,7 @@ const premi166 = () => {
     const [w, wd, wl, m, md, ml, gem] = CHEST[c] ?? CHEST.bronze, id = `ch166-${++chN}`;
     return `<svg class="g166-chest" viewBox="0 0 128 128" aria-hidden="true"><defs><clipPath id="${id}"><path d="M14 60V46C14 30 36 20 62 20C88 20 110 30 110 46L120 39V53L116 101L106 108H18L14 60Z"/></clipPath></defs><path d="M14 60H110L106 108H18Z" fill="${w}"/><path d="M110 60L120 53L116 101L106 108Z" fill="${wd}"/><path d="M14 60V46C14 30 36 20 62 20C88 20 110 30 110 46V60Z" fill="${wl}"/><path d="M110 46L120 39V53L110 60Z" fill="${wd}"/><path d="M110 46C110 30 88 20 62 20L72 15C96 15 118 25 120 39Z" fill="${wd}"/><g clip-path="url(#${id})"><path d="M29 10H41V112H29ZM85 10H97V112H85Z" fill="${m}"/></g><path d="M11 55H113V65H11Z" fill="${m}"/><path d="M11 55H113V58H11Z" fill="${ml}"/><path d="M113 55L122 48V58L113 65Z" fill="${md}"/><path d="M17 101H107L106 108H18Z" fill="${md}"/><path d="M50 51H78L83 66L64 83L45 66Z" fill="${m}" stroke="${md}" stroke-width="2"/><path d="M64 56L73 66L64 77L55 66Z" fill="${gem}"/></svg>`;
   };
-  const STAT_IT = { hp: "HP", atk: "ATK", def: "DEF" }, TYPE_IT = { Locket: "Ciondolo", Mantle: "Mantello", Ring: "Anello", Gauntlet: "Guanto", Bracer: "Bracciale", Ward: "Scudo" };
+  const STAT_IT = { hp: "HP", atk: "ATK", def: "DEF" }, TYPE_IT = { Charm: "Amuleto", Weapon: "Arma", Armour: "Armatura" };
   const CATS = [["valute", "Valute", "Oro e gemme"], ["pozioni", "Pozioni", "XP e stamina"], ["stelle", "Stelle", "Polvere, stelle, frammenti"], ["monete", "Monete", "Per il Coin Shop"], ["casse", "Casse equipaggiamento", "Si aprono come nello Shop"], ["equip", "Equipaggiamenti", "Un pezzo preciso"], ["skin", "Skin", "Un nuovo aspetto"]];
   const ALL = [];
   const add = (o) => ALL.push(o);
@@ -58594,6 +58599,9 @@ const summon = SUMMON.mount($("[data-sm-host]", stage), RELIC180.api({
    *  (round 68). A new player, who has nothing to compare with, never sees it;
    *  the day's log-in waits until it is closed. ══ */
   const NEWS66 = [
+    { id: "2027-01-02-names217", date: "2 January", title: "New names for your gear", heroes: [], items: [
+      { t: "Every piece is called what you see", s: "Frost Spear, Moon Scythe, Winged Aegis, Heart of Jade and more, each with its I or II. Only the names are new: your pieces and their numbers are the same.", ic: "gem" },
+    ] },
     { id: "2027-01-02-gear215", date: "2 January", title: "Gear you can tell apart", heroes: [], items: [
       { t: "A picture for every piece", s: "Swords, spears and a scythe for ATK, shields and armour for DEF, charms for HP: one for each rarity, from N to LR. You see them wherever gear shows, in the summons too.", ic: "gem" },
     ] },
@@ -71833,7 +71841,7 @@ setTimeout(() => window.ARENA136?.start(), 6000);
  * page), a game built before that version stops at a full-screen note (B · Sigillo: the OC diamond in light) that says
  * where to get the new one: the PC download on Patreon, or a reload on the web. It cannot be closed: the game waits
  * for the new version. Progress is kept either way (it lives in the browser's storage). ── */
-const BUILD = "2027-01-02-1839";
+const BUILD = "2027-01-02-1953";
 const PATREON_URL = "https://www.patreon.com/c/OrehAi?redirect=true";
 /** Only https links are followed. */
 const safeUrl = (u) => { try { const x = new URL(String(u ?? "")); return x.protocol === "https:" ? x.href : ""; } catch { return ""; } };
