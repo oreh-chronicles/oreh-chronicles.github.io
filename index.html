@@ -17380,7 +17380,7 @@ const guestStats78 = (cfg = GUEST78) => {
     const v = Math.round(itemAdd(it, base[it.stat]) * (1 + 0.2 * (it.temper ?? Math.max(0, Math.min(5, +cfg.temper?.[sl.id] || 0)))));
     s[it.stat] += v; gear[it.stat] += v;
   }
-  return { prog, stats: { ...s, base, gear, relic: !!cfg.relic && !!h.relic, allies: [] }, sp: new Set(ITEM_SLOTS.map((sl) => ITEM_BY_ID[cfg.items?.[sl.id]]?.special).filter(Boolean)) };
+  return { prog, stats: { ...s, base, gear, relic: !!cfg.relic && !!h.relic, allies: [] } };
 };
 
 /* ══════════ Round 82 · Johta, LR Light, his card orange and black. The kit is the user's, in English; the names the user did not
@@ -21327,12 +21327,13 @@ const itemRange = (it) => (it.rolled ? `range ${ITEM_ROLL[it.rarity].join("–")
 const kindItems184 = (slot) => slotItems(slot, true);
 const slotItems = (slot, kind = false) => (isAdmin() ? [...SPECIAL_ITEMS, ...STORY_ITEMS76, ...ITEMS] : Object.keys(PLAYER.player.bag ?? {}).filter((id) => PLAYER.player.bag[id] > 0).map((id) => ITEM_BY_ID[id]))
   .filter((it) => it && (!kind || it.slot === slot)).sort((a, b) => b.pct - a.pct || ITEM_RARITIES.indexOf(b.rarity) - ITEM_RARITIES.indexOf(a.rarity) || (b.temper ?? 0) - (a.temper ?? 0));
-/** Round 28: the Specials, sold only in the shop, one of each a week. They never drop from chests or enemies. */
+/** Round 28: four pieces with a name of their own. Round 218 (the user: no item has a passive, only relics do): a fixed % and nothing else.
+ *  `own`: given as it is, never rolled like a chest's piece; no chest, summon or shop gives it. */
 const SPECIAL_ITEMS = [
-  { id: "sp-ember", slot: "atk1", stat: "atk", n: "I", type: "Weapon", rarity: "SR", name: "Ember Signet", pct: 8, special: "ember", price: 1200, fx: "15% of her hits set a Burn" },
-  { id: "sp-tide", slot: "hp1", stat: "hp", n: "I", type: "Charm", rarity: "SR", name: "Tidewater Locket", pct: 8, special: "tide", price: 1200, fx: "she heals 5% of her max HP every round" },
-  { id: "sp-thorn", slot: "def1", stat: "def", n: "I", type: "Armour", rarity: "SSR", name: "Thorn Bracer", pct: 12, special: "thorn", price: 3000, fx: "she sends back 4% of the damage she takes" },
-  { id: "sp-phoenix", slot: "hp2", stat: "hp", n: "II", type: "Charm", rarity: "SSR", name: "Phoenix Mantle", pct: 12, special: "phoenix", price: 3000, fx: "once a battle, a KO leaves her at 1 HP" },
+  { id: "sp-ember", slot: "atk1", stat: "atk", n: "I", type: "Weapon", rarity: "SR", name: "Ember Signet", pct: 8, own: true },
+  { id: "sp-tide", slot: "hp1", stat: "hp", n: "I", type: "Charm", rarity: "SR", name: "Tidewater Locket", pct: 8, own: true },
+  { id: "sp-thorn", slot: "def1", stat: "def", n: "I", type: "Armour", rarity: "SSR", name: "Thorn Bracer", pct: 12, own: true },
+  { id: "sp-phoenix", slot: "hp2", stat: "hp", n: "II", type: "Charm", rarity: "SSR", name: "Phoenix Mantle", pct: 12, own: true },
 ];
 for (const it of SPECIAL_ITEMS) ITEM_BY_ID[it.id] = it;
 /** Round 76: pieces the story gives, once: they carry their own tempering (`temper`), whatever the slot has. */
@@ -21344,7 +21345,7 @@ const ITEM_ADMIN = 999;
 /** What an item adds to a base stat. */
 const itemAdd = (it, base) => Math.round((base * it.pct) / 100);
 /** I1 · Sigillo: a chamfered plate, the stat engraved in the rarity's metal, the slot's numeral and the value. */
-const itemTile = (it, lv = it.temper ?? 0) => `<span class="it is-p215 r-${it.rarity}${it.special ? " is-sp" : ""}${lv > 0 ? " is-t" : ""}" style="--sc:${ITEM_STAT[it.stat].c}">${it.special ? '<span class="sh8-mark">special</span>' : ""}<span class="it-in"><i class="it-dots"></i><i class="it-top"></i><img class="it-pic215" src="art/items/gear-${it.stat}-${it.rarity.toLowerCase()}.webp" alt="" draggable="false" decoding="async"><span class="it-rar tier-${RARITY_LEVEL[it.rarity]}"><span class="tier-text">${lrTxt(it.rarity)}</span></span><b class="it-stat">${ITEM_STAT[it.stat].label}</b><span class="it-n">${it.n}</span><b class="it-val">+${it.pct}%</b>${it.rolled ? `<i class="it-roll${itemRoll(it) >= 1 ? " is-top" : ""}" style="--q:${itemRoll(it).toFixed(2)}"></i>` : ""}<span class="it-name">${it.bname ?? it.name}</span>${lv > 0 ? tmark104(lv) : ""}</span></span>`;
+const itemTile = (it, lv = it.temper ?? 0) => `<span class="it is-p215 r-${it.rarity}${lv > 0 ? " is-t" : ""}" style="--sc:${ITEM_STAT[it.stat].c}"><span class="it-in"><i class="it-dots"></i><i class="it-top"></i><img class="it-pic215" src="art/items/gear-${it.stat}-${it.rarity.toLowerCase()}.webp" alt="" draggable="false" decoding="async"><span class="it-rar tier-${RARITY_LEVEL[it.rarity]}"><span class="tier-text">${lrTxt(it.rarity)}</span></span><b class="it-stat">${ITEM_STAT[it.stat].label}</b><span class="it-n">${it.n}</span><b class="it-val">+${it.pct}%</b>${it.rolled ? `<i class="it-roll${itemRoll(it) >= 1 ? " is-top" : ""}" style="--q:${itemRoll(it).toFixed(2)}"></i>` : ""}<span class="it-name">${it.bname ?? it.name}</span>${lv > 0 ? tmark104(lv) : ""}</span></span>`;
 /** Enemies wear items too, more and rarer as the level climbs: a slot every 10 levels, the rarity set by the level. */
 const FOE_ITEM_ORDER = ["atk1", "hp1", "def1", "atk2", "hp2", "def2"];
 const foeItems = (level, boss = false) => {
@@ -25737,9 +25738,6 @@ const autoEquip85 = (id) => {
   FX_TERMS85.add("Rage");
   foeNote("altea", L("Her turns go round in threes: Jade Charm, an attack, then Sun Court Decree.", "Jade Charm: 150% of her ATK to one hero, with a 20% chance to charm them for 2 turns.", "Sun Court Decree: 180% of her ATK to one hero, +25% for each Royal Guard standing.", "Charmed: the hero cannot attack Altea or her guards.", "After each Jade Charm she marks a hero: her next blow on that hero deals ×3 damage and is always a critical hit."));
 
-  /* the shop's special pieces, in the same plain words */
-  const itemFx = { "sp-ember": "15% of this hero's hits add 1 Burn (the enemy loses 3% of its max HP every turn)", "sp-tide": "this hero heals 5% of max HP every turn", "sp-thorn": "this hero sends back 4% of the damage taken", "sp-phoenix": "once a battle, a blow that would make this hero fall leaves them with 1 HP" };
-  for (const [id, fx] of Object.entries(itemFx)) if (ITEM_BY_ID[id]) ITEM_BY_ID[id].fx = fx;
 })();
 
 const packEarly = (P) => {
@@ -26580,7 +26578,7 @@ const sealOpen212 = (k) => {
 /** What the Shop pays for a piece nobody wears: by rarity, up to a fifth more for a better roll (a chest's piece brings back under a fifth of the
  *  chest's price). Nothing for a special or a story piece: they are not sold. */
 const SELL212 = { N: 50, R: 150, SR: 450, SSR: 1200, UR: 3000, LR: 6000 };
-const sellPrice212 = (it) => (!it || it.special || it.story || !SELL212[it.rarity] ? 0 : Math.round((SELL212[it.rarity] * (1 + 0.2 * (it.rolled ? itemRoll(it) : 0) + 0.1 * (it.temper ?? 0))) / 10) * 10);
+const sellPrice212 = (it) => (!it || it.own || it.story || !SELL212[it.rarity] ? 0 : Math.round((SELL212[it.rarity] * (1 + 0.2 * (it.rolled ? itemRoll(it) : 0) + 0.1 * (it.temper ?? 0))) / 10) * 10);
 /** Gives what a code gives; it says what in a list. A hero you already hold comes as a copy, or as gold once they have all six. `closed`: a gift, whose
  *  chests stay closed (round 212). */
 const codeGive86 = (c, closed = false) => {
@@ -26601,7 +26599,7 @@ const codeGive86 = (c, closed = false) => {
     const it = ITEM_BY_ID[k];
     if (!it) continue;
     const bag = (p.bag ??= {});
-    for (let i = 0; i < q; i += 1) { const one = ITEM_ROLL[it.rarity] && !it.special && !it.story ? ITEM_BY_ID[rolledItem(it.slot, it.rarity).id + (it.temper ? `+${it.temper}` : "")] : it; bag[one.id] = (bag[one.id] ?? 0) + 1; }
+    for (let i = 0; i < q; i += 1) { const one = ITEM_ROLL[it.rarity] && !it.own && !it.story ? ITEM_BY_ID[rolledItem(it.slot, it.rarity).id + (it.temper ? `+${it.temper}` : "")] : it; bag[one.id] = (bag[one.id] ?? 0) + 1; }
     got.push(`${it.name} ×${q}`);
   }
   for (const id of c.heroes ?? []) {
@@ -26713,7 +26711,7 @@ const pieceSay104 = (g = {}) => {
   }
   const it = ITEM_BY_ID[k];
   if (!it) return null;
-  const pct = ITEM_ROLL[it.rarity] && !it.special && !it.story ? `+${ITEM_ROLL[it.rarity].join("–")}%, rolled when you buy it` : `+${it.pct}%`;
+  const pct = ITEM_ROLL[it.rarity] && !it.own && !it.story ? `+${ITEM_ROLL[it.rarity].join("–")}%, rolled when you buy it` : `+${it.pct}%`;
   return `${it.rarity} ${ITEM_STAT[it.stat].label} ${it.n} · ${pct} · ${it.temper ? `tempered +${it.temper} of 5` : "not tempered (+0)"}`;
 };
 /* ══════════ Round 106 (2026-11-10) · the balance from map 4 on, the gold chests, what the Mirror Shard does ══════════
@@ -29741,7 +29739,6 @@ const createBattle = (host, { onLeave, onWin, onMaze, device }) => {
     // shields
     if (m.black > 0) add("black", fmt(m.black), "Black Shield", "clea", "passive", `Soaks ${fmt(m.black)} damage; when it breaks she gets Dark Fury.`, "until it breaks", "");
     if (m.shield > 0) add("shield", fmt(m.shield), "Shield", m.shieldBy?.by ?? me, m.shieldBy?.kind ?? "card", `Soaks ${fmt(m.shield)} damage${m.shieldBy ? `, from ${m.shieldBy.src}` : ""}.`, m.shieldTurns ? turnsLeft(m.shieldTurns) : "", m.shieldTurns || "");
-    if (m.sp?.has("phoenix") && !m.phoenixUsed) add("heart", "", "Phoenix Mantle", me, "gear", "Once a battle, a KO leaves her at 1 HP.", "once a battle", "");
     // what the enemies, or her own ultimate gone wrong, put on her
     if (m.charm > 0) add("charm", m.charm, "Charmed", null, "enemy", "She cannot attack Altea or her guards.", turnsLeft(m.charm), m.charm, true, "Altea");
     if (F.aim?.id === me) add("aim", "", "Marked", null, "enemy", "Altea's next blow on her deals 3 times the damage and always crits.", "until Altea strikes", "", true, "Altea");
@@ -31398,8 +31395,7 @@ const createBattle = (host, { onLeave, onWin, onMaze, device }) => {
     const h0167 = heroineById(id), h = over && typeof over === "object" && "skin" in over && h0167?.base165 ? skinLook165(h0167, over.skin ? skinById165(over.skin) : null) : h0167, ids = [...F.lineup.team, F.lineup.bench].filter(Boolean), mz = run.kind === "maze" ? run.maze : null, prog = over?.prog ?? (mz ? mz.prog[id] : progOf(id)), s = over?.stats ?? (mz ? mazeStats(h, prog, mz) : statsOf(h, ids));
     const m = { id, h, stats: s, lv: prog.lv, stars: prog.stars, cons: prog.cons ?? 0, atk: s.atk, def: s.def, max: s.hp, hp: s.hp, crit: s.crit, relic: s.relic, orbs: 0, ko: false,
       shield: 0, shieldTurns: 0, black: 0, buffs: [], fury: 0, flameUp: 0, immune: 0, overload: false, kills: 0, steal: null, shown: null, taunt: 0,
-      talent: h.talent ? { state: "waiting", turns: 0, hits: 0, swords: 0, elems: [] } : null,
-      sp: over?.sp ?? (run.kind === "maze" ? new Set() : new Set(ITEM_SLOTS.map((sl) => ITEM_BY_ID[loadout(id)[sl.id]]?.special).filter(Boolean))) };
+      talent: h.talent ? { state: "waiting", turns: 0, hits: 0, swords: 0, elems: [] } : null };
     if (h.twin) Object.assign(m, { h: reoH("base"), form: "base", formTurn: 0, reoFx: [], elems: [], reoHp: 0, relicHp: 0, relicUses: 0 });
     if (id === "stranger") m.guest = !!over?.prog;
     if (id === "oreh") Object.assign(m, { h: orehH("base", id), form: "base", nadir: 0, nadirGate78: 7, assaultUlt: 0, up78: 0, fell78: 0, since78: F.turn ?? 1, guest: !!over?.prog });
@@ -31686,12 +31682,6 @@ const createBattle = (host, { onLeave, onWin, onMaze, device }) => {
     if (m.id === "lilith" && d > 0 && (F.inCard || o.counter)) giveHeal(m, d * 0.15);
     const killed = e.hp === 0;
     if (d > 0) lava(e, m);
-    if (d > 0 && !killed && m?.sp?.has("ember") && rng127() < 0.15) {
-      e.burn = { n: Math.min(BURN_MAX, (e.burn?.n ?? 0) + 1), t: 3 };
-      const p = foeAt(e);
-      flameFx(p.x, p.y);
-      logIt("state", `${m.h.name}: Ember Signet → ${e.name}`, `burn ×${e.burn.n} · 3% of its max HP a turn for each · 3 turns`);
-    }
     if (killed) fell(e, m);
     return { dmg: d, killed, over: Math.max(0, over), crit };
   };
@@ -36008,7 +35998,7 @@ void main(){
     await o78Show({ art: boss.art, cls: "is-tide96", title: boss.name, sub: cfg.strike, line: `${pick.h.name} is dragged under the tide.`, ms: 2300 });
     await cut145(boss, { name: cfg.strike, art: boss.art, focus: boss.focus, pct: 100 }, pick);
     const i = F.team.indexOf(pick), pp = memPos(i);
-    Object.assign(pick, { hp: 0, shield: 0, black: 0, endured: true, phoenixUsed: true });
+    Object.assign(pick, { hp: 0, shield: 0, black: 0, endured: true });
     number(pp.cx, pp.cy, "slain", "is-crit");
     burst(pp.cx, pp.cy, "#ffffff");
     shake(memEl(i), true);
@@ -37230,7 +37220,6 @@ void main() {
       giveHeal(m, m.max * b.rejuv);
       F.acting = null;
     }
-    for (const m of alive().filter((x) => x.sp?.has("tide") && x.hp < x.max)) { any = true; F.acting = "Tidewater Locket"; giveHeal(m, m.max * 0.05); F.acting = null; }
     if (any) { paintTeam(); await hold(420); }
   };
   /** A question in the middle of the turn (Clea's recast): two buttons, nothing goes on until you answer. */
@@ -38123,10 +38112,9 @@ void main() {
     if (!pic || !to) return false;
     try { await (window.CUT145?.pick === "0" ? foeSkillShow : cut145)(e, { ...pic, name, sub, pal: FB142_PAL, wide: true }, to); return true; } catch (err) { console.warn("show142", err); return false; }
   };
-  /** A hero about to fall stays up as in an ordinary blow: Second wind, Phoenix Mantle, Dawn's mercy, Reo's immortal form. */
+  /** A hero about to fall stays up as in an ordinary blow: Second wind, Dawn's mercy, Reo's immortal form. */
   const stay142 = (m, p) => {
     if (m.hp === 0 && run.maze?.wind && !m.endured) { m.endured = true; m.hp = 1; logIt("buff", `${m.h.name}: Second wind`, "she stays up with 1 HP"); number(p.cx, p.cy - 34, "second wind", "is-heal"); }
-    if (m.hp === 0 && m.sp?.has("phoenix") && !m.phoenixUsed) { m.phoenixUsed = true; m.hp = 1; logIt("buff", `${m.h.name}: Phoenix Mantle`, "she stays up with 1 HP, once a battle"); number(p.cx, p.cy - 34, "phoenix", "is-heal"); }
     if (m.hp === 0 && !F.dawnUsed && cn(anyIn("alfael"), 6) && !anyIn("alfael").ko) { F.dawnUsed = true; m.hp = 1; logIt("buff", `${m.h.name}: Dawn's mercy`, "Alfael keeps the ally up with 1 HP, once a battle"); number(p.cx, p.cy - 34, "dawn's mercy", "is-heal"); }
     if (m.hp === 0 && reoHas(m, "immortal")) { m.hp = 1; logIt("buff", "Reo: immortal", "he stays up with 1 HP"); number(p.cx, p.cy - 34, "immortal", "is-heal"); }
   };
@@ -39710,21 +39698,12 @@ void main() {
         took123(e, m, d, card);
         took194(e, m, d, card);
         reoElement(m, e.attr);
-        if (d > 0 && m.sp?.has("thorn") && !e.dead && !void201(e, "Thorn Bracer")) {
-          const back = Math.max(1, Math.round(d * 0.04));
-          e.hp = floor78(e, Math.max(0, e.hp - back));
-          number(ep.x, ep.y, back, "is-hurt", "thorns");
-          logIt("you", `${m.h.name}: Thorn Bracer → ${e.name}`, `4% of the blow, ${fmt(d)}`, fmt(back));
-          paintFoes();
-          if (e.hp === 0) fell(e, m);
-        }
         number(p.cx, p.cy, d, "is-hurt", black ? `${fmt(black)} black shield` : soaked ? `${fmt(soaked)} shielded` : vow === m ? "−70% vow" : crit ? "critical" : "");
         burst(p.cx, p.cy, "var(--attr-fire)");
         shake(memEl(i));
         if (black && m.black <= 0) { m.fury = lasts(2); logIt("buff", `${m.h.name}: Dark Fury`, "her Black Shield broke · ATK +300% · 2 turns"); toast(`${m.h.name}'s Black Shield breaks: Dark Fury, ATK +300% for 2 turns`); shards(p.cx, p.cy, "#7a4bd6", 16, 90); }
         // Labyrinth, Second wind: once a battle, each heroine who would fall stays up with 1 HP
         if (m.hp === 0 && run.maze?.wind && !m.endured) { m.endured = true; m.hp = 1; logIt("buff", `${m.h.name}: Second wind`, "she stays up with 1 HP"); number(p.cx, p.cy - 34, "second wind", "is-heal"); toast(`${m.h.name} holds on with 1 HP: Second wind`); }
-        if (m.hp === 0 && m.sp?.has("phoenix") && !m.phoenixUsed) { m.phoenixUsed = true; m.hp = 1; logIt("buff", `${m.h.name}: Phoenix Mantle`, "she stays up with 1 HP, once a battle"); number(p.cx, p.cy - 34, "phoenix", "is-heal"); toast(`${m.h.name} holds on with 1 HP: Phoenix Mantle`); }
         if (m.hp === 0 && !F.dawnUsed && cn(anyIn("alfael"), 6) && !anyIn("alfael").ko) { F.dawnUsed = true; m.hp = 1; logIt("buff", `${m.h.name}: Dawn's mercy`, "Alfael keeps the ally up with 1 HP, once a battle"); number(p.cx, p.cy - 34, "dawn's mercy", "is-heal"); toast(`${m.h.name} holds on with 1 HP: Alfael's Dawn's mercy`); }
         if (m.hp === 0 && reoHas(m, "immortal")) { m.hp = 1; logIt("buff", "Reo: immortal", "he stays up with 1 HP"); number(p.cx, p.cy - 34, "immortal", "is-heal"); }
         if (onAim) { F.aim = null; number(p.cx, p.cy - 56, "×3 · the mark", "is-hurt"); }
@@ -40685,12 +40664,9 @@ void main() {
     if (isOreh(t) && left > 0) t.took78 = true;
     if (black && t.black <= 0) { t.fury = lasts(2); logIt("buff", `${t.h.name}: Dark Fury`, "her Black Shield broke · ATK +300% · 2 turns"); }
     if (hp === 0) withSide127(t.duel127, () => {
-      if (t.sp?.has("phoenix") && !t.phoenixUsed) { t.phoenixUsed = true; hp = 1; logIt("buff", `${t.h.name}: Phoenix Mantle`, "she stays up with 1 HP, once a battle"); }
-      else if (!F.dawnUsed && cn(anyIn("alfael"), 6) && !anyIn("alfael")?.ko) { F.dawnUsed = true; hp = 1; logIt("buff", `${t.h.name}: Dawn's mercy`, "Alfael keeps the ally up with 1 HP, once a battle"); }
+      if (!F.dawnUsed && cn(anyIn("alfael"), 6) && !anyIn("alfael")?.ko) { F.dawnUsed = true; hp = 1; logIt("buff", `${t.h.name}: Dawn's mercy`, "Alfael keeps the ally up with 1 HP, once a battle"); }
       else if (reoHas(t, "immortal")) { hp = 1; logIt("buff", "Reo: immortal", "he stays up with 1 HP"); }
     });
-    // Thorn Bracer: 4% of the blow back on whoever struck
-    if (left > 0 && t.sp?.has("thorn") && !a.ko) { const back = Math.max(1, Math.round(left * 0.04)); a.hp = Math.max(0, a.hp - back); if (a.hp === 0) duelFell127(a, t); }
     // her side strikes back as it does against an enemy's blow (once a card each): Rin's vow (300%), Reo's counter, Lilith's stance,
     // Oreh's vengeance, the Royal Guard's knight; never a counter to a counter
     const D = DUEL127;
@@ -44973,7 +44949,6 @@ const SUMMON = (() => {
  * that week's Specials; below, the potions take her level up to the soft cap. Gold comes from chests in the story and from
  * burned copies; no real money. Admin holds every piece already: her chests are for show and keep nothing. */
 const SHOP_POTION_PRICE = { s: 40, m: 200, l: 800 };
-const shopPrice = (it) => it.price ?? 0;
 /** The week a Special is counted in: it starts on Monday. */
 const shopWeek = () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 /** The chests: their price, their metal, and their odds before and after the story reaches the Frostspine. */
@@ -44997,8 +44972,6 @@ const GOLD_SHOP = (() => {
   const COIN = () => gameIcon("coin", "gm-coin");
   const gold = () => (isAdmin() ? Infinity : PLAYER.player.gold ?? 0);
   const can = (n) => isAdmin() || gold() >= n;
-  const boughtThisWeek = (id) => !isAdmin() && PLAYER.player.shopWeek?.week === shopWeek() && PLAYER.player.shopWeek.got.includes(id);
-  const priceHTML = (n) => `<span class="sh8-price${can(n) ? "" : " is-short"}">${COIN()}${nf(n)}</span>`;
   const stepHTML = (q, max) => `<span class="sh8-step"><button type="button" data-sh-step="-1" aria-label="One less" ${q <= 1 ? "disabled" : ""}>−</button><output>${q}</output><button type="button" data-sh-step="1" aria-label="One more" ${q >= max ? "disabled" : ""}>+</button></span>`;
   const RCOL = { N: ["#c8ced3", "#ffffff", "#9aa4ab"], R: ["#e3954f", "#ffe0c0", "#ff9a4a"], SR: ["#a56bff", "#eadcff", "#7a35dd"], SSR: ["#f2b632", "#fff1c4", "#ffd25a"], UR: ["#ff3b3b", "#ffd9d0", "#c5162a"], LR: ["#d79a24", "#fff6d6", "#8a5a12"] };
   const tone = (r) => ({ slow: 1, h: { attr: r === "UR" ? "dark" : "light" }, rgb: { c: hexRGB(RCOL[r][0]), l: hexRGB(RCOL[r][1]), m: hexRGB(RCOL[r][2]) } });
@@ -45246,16 +45219,16 @@ const GOLD_SHOP = (() => {
     const sheet = (slot) => {
       closeSheet();
       const h = heroineById(who), sl = ITEM_SLOTS.find((x) => x.id === slot), l = loadout(h.id), st = statsOf(h, lineupIds()), cur = l[slot];
-      const yours = slotItems(slot), specials = SPECIAL_ITEMS.filter((x) => !yours.includes(x));
+      const yours = slotItems(slot);
       const row = (it) => {
-        const after = withItems(h, { ...l, [slot]: it.id })[it.stat], d = after - st[it.stat], on = cur === it.id, free = itemFree(it.id, h.id, slot) > 0, week = it.special && boughtThisWeek(it.id) && !free;
-        const right = on ? '<span class="s3-up is-none">worn</span>' : free ? '<span class="s3-up">wear</span>' : it.special ? (week ? '<span class="s3-up is-none">next week</span>' : priceHTML(shopPrice(it))) : wearer89(it.id, h.id) ? `<span class="s3-up">move from ${heroineById(wearer89(it.id, h.id))?.name ?? "another hero"}</span>` : '<span class="s3-up is-none">worn by another</span>';
-        return `<button type="button" class="s3-opt${it.special ? " is-sp" : ""}" data-sh-opt="${it.id}" ${on || week || (!free && !wearer89(it.id, h.id) && (!it.special || !can(shopPrice(it)))) ? "disabled" : ""}>${itemTile(it)}<span><b>${it.name} · +${it.pct}%</b><small>${ITEM_STAT[it.stat].label} ${nf(st[it.stat])} → <em>${nf(after)}</em>${d ? ` (${d > 0 ? "+" : ""}${nf(d)})` : ""} · ${it.fx ?? itemRange(it)}</small></span>${right}</button>`;
+        const after = withItems(h, { ...l, [slot]: it.id })[it.stat], d = after - st[it.stat], on = cur === it.id, free = itemFree(it.id, h.id, slot) > 0;
+        const right = on ? '<span class="s3-up is-none">worn</span>' : free ? '<span class="s3-up">wear</span>' : wearer89(it.id, h.id) ? `<span class="s3-up">move from ${heroineById(wearer89(it.id, h.id))?.name ?? "another hero"}</span>` : '<span class="s3-up is-none">worn by another</span>';
+        return `<button type="button" class="s3-opt" data-sh-opt="${it.id}" ${on || (!free && !wearer89(it.id, h.id)) ? "disabled" : ""}>${itemTile(it)}<span><b>${it.name} · +${it.pct}%</b><small>${ITEM_STAT[it.stat].label} ${nf(st[it.stat])} → <em>${nf(after)}</em>${d ? ` (${d > 0 ? "+" : ""}${nf(d)})` : ""} · ${it.fx ?? itemRange(it)}</small></span>${right}</button>`;
       };
       const el = document.createElement("div");
       el.className = "td-picker sh3-sheet";
       el.innerHTML = `<div class="td-picker-in" role="dialog" aria-label="Slot ${SLOT184[sl.id]} for ${h.name}"><div class="td-picker-head"><b>Slot ${SLOT184[sl.id]}<small>any piece · for ${h.name}</small></b><button type="button" data-sh-close aria-label="Close">×</button></div>
-        <div class="sh3-opts">${yours.length ? yours.map(row).join("") : '<p class="sh3-note">You hold no items yet: the chests give them.</p>'}${specials.length ? `<p class="sh9-sub">Special · one of each a week</p>${specials.map(row).join("")}` : ""}</div>
+        <div class="sh3-opts">${yours.length ? yours.map(row).join("") : '<p class="sh3-note">You hold no items yet: the chests give them.</p>'}</div>
         ${cur ? '<button type="button" class="td-item td-item--off" data-sh-off>take it off</button>' : ""}</div>`;
       document.querySelector(".gm")?.append(el);
       $(".td-picker-in", el).animate([{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
@@ -45269,23 +45242,14 @@ const GOLD_SHOP = (() => {
     const closeSheet = () => { const s = document.querySelector(".sh3-sheet"); if (!s) return; s.querySelector(".td-picker-in").animate([{ transform: "none" }, { transform: "translateY(100%)" }], { duration: 220, easing: "cubic-bezier(0.7, 0, 0.84, 0)" }).onfinish = () => s.remove(); setTimeout(() => s.remove(), 260); };
     /** Puts a piece on her: one she holds, or a Special paid for here. */
     const wear = (it, slot) => {
-      const h = heroineById(who), prev = statsOf(h, lineupIds()), free = itemFree(it.id, h.id, slot) > 0, price = shopPrice(it), from89 = free ? null : wearer89(it.id, h.id);
+      const h = heroineById(who), prev = statsOf(h, lineupIds()), free = itemFree(it.id, h.id, slot) > 0, from89 = free ? null : wearer89(it.id, h.id);
       if (from89) unwear89(it.id, from89);
-      if (!free && !from89) {
-        if (!it.special || !can(price)) { api.toast(`Not enough gold: ${nf(price - gold())} more needed.`); return; }
-        if (!isAdmin()) {
-          const p = PLAYER.player;
-          p.gold -= price;
-          p.bag[it.id] = (p.bag[it.id] ?? 0) + 1;
-          if (p.shopWeek?.week !== shopWeek()) p.shopWeek = { week: shopWeek(), got: [] };
-          p.shopWeek.got.push(it.id);
-        }
-      }
+      if (!free && !from89) return;
       equip(h.id, slot, it.id);
       savePlayer();
       api.paintGems();
       closeSheet();
-      api.toast(from89 ? `${it.name} moved from ${heroineById(from89)?.name ?? "another hero"} to ${h.name}` : free ? `${h.name} wears ${it.name} +${it.pct}%` : `${it.name} bought for ${nf(price)} gold: ${h.name} wears it`);
+      api.toast(from89 ? `${it.name} moved from ${heroineById(from89)?.name ?? "another hero"} to ${h.name}` : `${h.name} wears ${it.name} +${it.pct}%`);
       paint(prev);
       $(`[data-sh-slot="${slot}"] .it`, box)?.animate([{ transform: "scale(1.25)", filter: "brightness(1.9)" }, { transform: "none", filter: "none" }], { duration: 460, easing: SPRING });
     };
@@ -48893,7 +48857,7 @@ const base90Node = (r, nodes, i, t) => {
 const dropsEditor76 = (host, get, set, base90 = null) => {
   const row = (d, i) => `<div class="g76-drop" data-di="${i}">
       <select data-dt aria-label="Drop ${i + 1}: che cosa">${DROP_IT76.map(([k, n]) => `<option value="${k}"${k === d.t ? " selected" : ""}>${n}</option>`).join("")}</select>
-      ${d.t === "item" ? `<select data-did aria-label="Drop ${i + 1}: quale oggetto">${dropItems76().map((it) => `<option value="${it.id}"${it.id === d.id ? " selected" : ""}>${esc(it.name)} · ${ITEM_STAT[it.stat].label} ${it.n} · ${it.rarity}${it.special ? " · speciale" : it.story ? " · della storia" : ""}</option>`).join("")}</select>` : d.t === "pot" ? `<select data-dp aria-label="Drop ${i + 1}: quale pozione">${["s", "m", "l"].map((p) => `<option value="${p}"${p === d.p ? " selected" : ""}>Pozione ${p.toUpperCase()}</option>`).join("")}</select>` : d.t === "core" ? `<select data-dc aria-label="Drop ${i + 1}: quale nucleo">${VEIN_KEYS122.map((k) => `<option value="${k}"${k === d.c ? " selected" : ""}>${esc(VEIN_DEF122[k].core)} · ${esc(VEIN_DEF122[k].name)}</option>`).join("")}</select>` : "<span></span>"}
+      ${d.t === "item" ? `<select data-did aria-label="Drop ${i + 1}: quale oggetto">${dropItems76().map((it) => `<option value="${it.id}"${it.id === d.id ? " selected" : ""}>${esc(it.name)} · ${ITEM_STAT[it.stat].label} ${it.n} · ${it.rarity}${it.own ? " · pezzo unico" : it.story ? " · della storia" : ""}</option>`).join("")}</select>` : d.t === "pot" ? `<select data-dp aria-label="Drop ${i + 1}: quale pozione">${["s", "m", "l"].map((p) => `<option value="${p}"${p === d.p ? " selected" : ""}>Pozione ${p.toUpperCase()}</option>`).join("")}</select>` : d.t === "core" ? `<select data-dc aria-label="Drop ${i + 1}: quale nucleo">${VEIN_KEYS122.map((k) => `<option value="${k}"${k === d.c ? " selected" : ""}>${esc(VEIN_DEF122[k].core)} · ${esc(VEIN_DEF122[k].name)}</option>`).join("")}</select>` : "<span></span>"}
       <input type="number" data-dn min="1" max="${d.t === "item" ? 10 : 100000}" value="${d.n}" aria-label="Drop ${i + 1}: quanti">
       <label class="g-check g76-every"><input type="checkbox" data-dev${d.every ? " checked" : ""}>ogni vittoria</label>
       <button type="button" class="g-iconbtn g-iconbtn--sm" data-ddel aria-label="Togli il drop ${i + 1}">${ic("trash")}</button></div>`;
@@ -50685,7 +50649,7 @@ const viewGuest78 = (host) => {
     who.querySelector(".g-pick")?.remove();
     who.append(chipPick([["random", "A caso"], ["strong", "Il più forte"], ["weak", "Il più debole"]], c.who, (v) => put({ who: v }, `il boss uccide: ${{ random: "a caso", strong: "il più forte", weak: "il più debole" }[v]}`)));
     const slots = qs("[data-slots]", host);
-    slots.innerHTML = ITEM_SLOTS.map((sl) => `<div class="g78-slot" data-slot="${sl.id}"><span class="g78-tile" data-tile></span><label class="g-field"><span>Slot ${SLOT184[sl.id]} · qualsiasi pezzo</span><select data-item><option value="">Niente</option>${pieces(sl.id).map((it) => `<option value="${it.id}">${esc(it.name)}, ${it.rarity}, +${it.pct}%${it.special ? " (speciale)" : ""}</option>`).join("")}</select></label><span data-temper></span></div>`).join("");
+    slots.innerHTML = ITEM_SLOTS.map((sl) => `<div class="g78-slot" data-slot="${sl.id}"><span class="g78-tile" data-tile></span><label class="g-field"><span>Slot ${SLOT184[sl.id]} · qualsiasi pezzo</span><select data-item><option value="">Niente</option>${pieces(sl.id).map((it) => `<option value="${it.id}">${esc(it.name)}, ${it.rarity}, +${it.pct}%${it.own ? " (pezzo unico)" : ""}</option>`).join("")}</select></label><span data-temper></span></div>`).join("");
     for (const row of qsa(".g78-slot", slots)) {
       const id = row.dataset.slot, sel = qs("[data-item]", row), tile = qs("[data-tile]", row), t = qs("[data-temper]", row);
       const look = () => { const it = ITEM_BY_ID[cfg().items[id]]; tile.innerHTML = it ? itemTile(it) : '<span class="g78-none"></span>'; };
@@ -51155,7 +51119,7 @@ const codeMake86 = () => { const s = [...crypto.getRandomValues(new Uint8Array(1
 const codeOptions86 = () => {
   const opt = (id, t) => `<option value="${esc(id)}">${esc(t)}</option>`;
   return `<optgroup label="Materiali">${Object.entries(CODE_ITEMS86).map(([k, t]) => opt(k, t)).join("")}</optgroup>
-    <optgroup label="Speciali">${[...SPECIAL_ITEMS, ...STORY_ITEMS76].map((it) => opt(it.id, `${it.name} (${it.rarity})`)).join("")}</optgroup>
+    <optgroup label="Pezzi unici">${[...SPECIAL_ITEMS, ...STORY_ITEMS76].map((it) => opt(it.id, `${it.name} (${it.rarity})`)).join("")}</optgroup>
     <optgroup label="Equipaggiamento">${ITEMS.map((it) => opt(it.id, `${it.name} · ${it.stat.toUpperCase()} · ${it.rarity}`)).join("")}</optgroup>`;
 };
 const codeItemName86 = (k) => CODE_ITEMS86[k] ?? chestSay104(k) ?? ITEM_BY_ID[k]?.name ?? k;
@@ -51282,9 +51246,9 @@ const groups103 = (f, redraw) => {
           const tp = I[k] && !fixed ? `<span class="g104-tp" role="group" aria-label="Tempra di ${esc(it.name)}"><small>Tempra (da Ignara: +0 … +5)</small>${[0, 1, 2, 3, 4, 5].map((v) => `<button type="button" data-tp="${esc(k)}:${v}" aria-pressed="${t === v}">+${v}</button>`).join("")}</span>` : "";
           return tile(k, ITEM_BY_ID[k]?.name ?? it.name, itemTile(ITEM_BY_ID[k] ?? it), `${ITEM_STAT[it.stat].label} ${it.n} · ${it.type}${fixed ? " · già +5" : ""}`).replace(/<\/div>$/, `${tp}</div>`);
         };
-        body.innerHTML = `<p class="g-note">${ic("check")}<span>Ogni pezzo arriva con il suo valore tirato a sorte, come da un forziere (gli speciali e quelli della storia come sono). Scelto un pezzo, sotto scegli la sua <b>tempra</b>, da +0 a +5, come se Ignara l'avesse già lavorato: il pezzo la tiene su qualsiasi eroe, e se lo slot dell'eroe è temprato di più vale quella dello slot.</span></p>
+        body.innerHTML = `<p class="g-note">${ic("check")}<span>Ogni pezzo arriva con il suo valore tirato a sorte, come da un forziere (i pezzi unici e quelli della storia come sono). Scelto un pezzo, sotto scegli la sua <b>tempra</b>, da +0 a +5, come se Ignara l'avesse già lavorato: il pezzo la tiene su qualsiasi eroe, e se lo slot dell'eroe è temprato di più vale quella dello slot.</span></p>
           <div class="g103-rows">${[...ITEM_RARITIES].reverse().map((r) => row(tierG(r), `<div class="g103-items">${ITEMS.filter((it) => it.rarity === r).map(one).join("")}</div>`)).join("")}
-          ${row('<b class="g103-rsp">Speciali</b>', `<div class="g103-items">${[...SPECIAL_ITEMS, ...STORY_ITEMS76].map(one).join("")}</div>`)}</div>`;
+          ${row('<b class="g103-rsp">Pezzi unici</b>', `<div class="g103-items">${[...SPECIAL_ITEMS, ...STORY_ITEMS76].map(one).join("")}</div>`)}</div>`;
       } else if (f._tab === "chests") {
         const one = (r, s) => tile(`chest-${r}-${s}`, chestName104(r), seal104(r, s), s === "any" ? "un pezzo qualsiasi dei sei" : `${ITEM_STAT[s].label}: ${ITEM_SLOTS.filter((x) => x.stat === s).map((x) => x.type).join(" o ")}`);
         body.innerHTML = `<p class="g-note">${ic("check")}<span>Una cassa dà un pezzo della sua rarità, del tipo scelto (o uno qualsiasi), con il valore tirato a sorte. Il giocatore la apre appena la compra, come i forzieri dello Shop del gold. Le casse d'oro, in cima, danno oro: da 50 a 500 la R, da 250 a 1.000 la SR, da 500 a 5.000 la SSR.</span></p>
@@ -52748,7 +52712,7 @@ const premi166 = () => {
   for (const g of [...SPECIAL_ITEMS, ...ITEMS]) {
     const tipo = TYPE_IT[g.type] ?? g.type;
     add({ key: `item:${g.id}`, cat: "equip", gear: g, r: { k: "item", id: g.id }, name: g.name, sub: `${tipo} · ${STAT_IT[g.stat]} +${g.pct}% · ${g.rarity}`,
-      say: g.special ? `Speciale: ${tipo.toLowerCase()} ${STAT_IT[g.stat]} +${g.pct}%, e in più ${g.fx}.` : `${tipo} ${g.rarity}: ${STAT_IT[g.stat]} +${g.pct}% all'eroe che lo indossa.`, def: 1, step: 1, max: 99, pic: () => `<span class="g166-gear">${itemTile(g)}</span>` });
+      say: `${tipo} ${g.rarity}: ${STAT_IT[g.stat]} +${g.pct}% all'eroe che lo indossa.`, def: 1, step: 1, max: 99, pic: () => `<span class="g166-gear">${itemTile(g)}</span>` });
   }
   for (const s of SKINS165) {
     const h = heroineById(s.hero);
@@ -68191,7 +68155,7 @@ const ARENA136 = (() => {
     for (const [k, q] of Object.entries(w.items ?? {})) {
       const it = ITEM_BY_ID[k];
       if (!it) continue;
-      for (let i = 0; i < q; i += 1) { const one = ITEM_ROLL[it.rarity] && !it.special && !it.story ? ITEM_BY_ID[rolledItem(it.slot, it.rarity).id + (it.temper ? `+${it.temper}` : "")] : it; bag[one.id] = (bag[one.id] ?? 0) + 1; }
+      for (let i = 0; i < q; i += 1) { const one = ITEM_ROLL[it.rarity] && !it.own && !it.story ? ITEM_BY_ID[rolledItem(it.slot, it.rarity).id + (it.temper ? `+${it.temper}` : "")] : it; bag[one.id] = (bag[one.id] ?? 0) + 1; }
     }
   };
   const take = async (id, btn) => {
@@ -68452,8 +68416,7 @@ const kitStats131 = (mode, L, kits) => {
       const allies = ids.filter((x) => x !== id).map(heroineById).filter((a) => a?.categories?.some((c) => h.relic.boost.includes(c)));
       if (allies.length) for (const k2 of ["atk", "def", "hp"]) s[k2] = Math.round(s[k2] * (1 + 0.25 * allies.length));
     }
-    const sp = worn.map(([, it]) => it.special).filter(Boolean);
-    return { id, skin: sk167, bench: id === L.bench, lv: prog.lv, stars: prog.stars, copies: prog.cons, evo: !!prog.evo, zs: prog.zs, prog, stats: { atk: s.atk, def: s.def, hp: s.hp, crit: s.crit, relic, base, gear: { atk: s.atk - base.atk, def: s.def - base.def, hp: s.hp - base.hp }, allies: [] }, sp };
+    return { id, skin: sk167, bench: id === L.bench, lv: prog.lv, stars: prog.stars, copies: prog.cons, evo: !!prog.evo, zs: prog.zs, prog, stats: { atk: s.atk, def: s.def, hp: s.hp, crit: s.crit, relic, base, gear: { atk: s.atk - base.atk, def: s.def - base.def, hp: s.hp - base.hp }, allies: [] } };
   });
 };
 /** A team as the server sends it ([{ id, bench, kit }]), with its numbers worked out here. */
@@ -68575,7 +68538,7 @@ const ARENA127 = (() => {
     const kits = Object.fromEntries(ids.map((id) => { const r = given ?? p.roster[id] ?? { lv: 100, stars: 7, cons: 0 }; return [id, { prog: { lv: r.lv ?? 1, stars: r.stars ?? 0, cons: r.cons ?? 0, evo: r.evo ?? 0, zs: r.zs ?? 0 }, gear: loadout(id), temper: temperStore66()[id] ?? {} }]; }));
     return kitStats131(mode, L, kits);
   };
-  const teamOf = (t) => ({ team: t.filter((x) => !x.bench).slice(0, 3).map((x) => x.id), bench: t.find((x) => x.bench)?.id ?? null, over: Object.fromEntries(t.map((x) => [x.id, { prog: x.prog ?? { lv: x.lv, xp: 0, stars: x.stars, cons: x.copies, evo: x.evo ? 1 : 0, zs: x.zs ?? 0 }, stats: x.stats, sp: new Set(x.sp ?? []), skin: x.skin ?? null }])) });
+  const teamOf = (t) => ({ team: t.filter((x) => !x.bench).slice(0, 3).map((x) => x.id), bench: t.find((x) => x.bench)?.id ?? null, over: Object.fromEntries(t.map((x) => [x.id, { prog: x.prog ?? { lv: x.lv, xp: 0, stars: x.stars, cons: x.copies, evo: x.evo ? 1 : 0, zs: x.zs ?? 0 }, stats: x.stats, skin: x.skin ?? null }])) });
 
   /* ── the page (its look: arena127-look.js, the one picked in lab 127) ── */
   const host = () => document.querySelector("[data-ar127]");
@@ -71841,7 +71804,7 @@ setTimeout(() => window.ARENA136?.start(), 6000);
  * page), a game built before that version stops at a full-screen note (B · Sigillo: the OC diamond in light) that says
  * where to get the new one: the PC download on Patreon, or a reload on the web. It cannot be closed: the game waits
  * for the new version. Progress is kept either way (it lives in the browser's storage). ── */
-const BUILD = "2027-01-02-1953";
+const BUILD = "2027-01-02-2115";
 const PATREON_URL = "https://www.patreon.com/c/OrehAi?redirect=true";
 /** Only https links are followed. */
 const safeUrl = (u) => { try { const x = new URL(String(u ?? "")); return x.protocol === "https:" ? x.href : ""; } catch { return ""; } };
